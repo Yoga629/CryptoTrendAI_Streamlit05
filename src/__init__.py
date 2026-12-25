@@ -1,0 +1,1 @@
+"""CryptoTrend AI source package."""

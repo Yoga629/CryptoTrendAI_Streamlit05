@@ -1,0 +1,16 @@
+{
+    "model": "XGBoost Classifier",
+    "type": "Standalone",
+    "timeframe": "1H",
+    "prediction_horizon": "4H",
+    "features_count": 13,
+    "classes": {
+        "-1": "SHORT",
+        "0": "HOLD",
+        "1": "LONG"
+    },
+    "preprocessing": [
+        "SimpleImputer median",
+        "LabelEncoder"
+    ]
+}

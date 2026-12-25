@@ -16,23 +16,24 @@ RED = "#F6465D"
 AMBER = "#F0B90B"
 
 
-def _base_layout(title: str, height: int = 420) -> dict:
+def _base_layout(title: str, height: int = 420, showlegend: bool = True) -> dict:
     """Return shared Plotly terminal-grade dark layout configuration."""
     return {
         "title": {
             "text": title,
-            "font": {"size": 13, "color": MUTED_COLOR, "family": "Inter, system-ui, sans-serif"},
-            "x": 0.01,
+            "font": {"size": 12, "color": MUTED_COLOR, "family": "Inter, system-ui, sans-serif"},
+            "x": 0.012,
             "xanchor": "left",
         },
         "height": height,
-        "margin": {"l": 8, "r": 56, "t": 38, "b": 16},
+        "margin": {"l": 8, "r": 54, "t": 36, "b": 14},
         "paper_bgcolor": PANEL_COLOR,
         "plot_bgcolor": PANEL_COLOR,
         "font": {"color": TEXT_COLOR, "size": 11, "family": "Inter, system-ui, sans-serif"},
         "hovermode": "x unified",
+        "showlegend": showlegend,
         "hoverlabel": {
-            "bgcolor": "#1E2329",
+            "bgcolor": "#1B2028",
             "bordercolor": "#2B3139",
             "font": {"color": TEXT_COLOR, "size": 11},
         },
@@ -124,7 +125,7 @@ def create_candlestick_chart(df: pd.DataFrame) -> go.Figure:
         col=1,
     )
 
-    fig.update_layout(**_base_layout("BTC/USD · 1H · BITSTAMP", height=470))
+    fig.update_layout(**_base_layout("BTC/USD · 1H · BITSTAMP", height=510, showlegend=False))
     _style_axes(fig, is_subplot=True, rows=2)
     return fig
 

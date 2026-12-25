@@ -1,4 +1,4 @@
-"""CryptoTrend AI — Bitcoin (BTC/USD) 4H Trend Prediction Terminal."""
+"""CryptoTrend AI — Minimalist BTC/USD 4H Decision Terminal."""
 
 from datetime import datetime, timezone
 
@@ -28,7 +28,7 @@ from src.visualization import (
 )
 
 st.set_page_config(
-    page_title="CryptoTrend AI · BTC/USD Terminal",
+    page_title="CryptoTrend AI · BTC/USD",
     page_icon="📊",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -36,14 +36,15 @@ st.set_page_config(
 
 TERMINAL_CSS = """
 <style>
-    /* Hide Streamlit chrome & anchor icons */
+    /* Hide Streamlit chrome, deploy menu & anchor icons */
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     [data-testid="stHeaderActionElements"] {display: none !important;}
+    [data-testid="stToolbar"] {display: none !important;}
     header[data-testid="stHeader"] {
-        background-color: #0B0E11;
-        border-bottom: 1px solid #1E2329;
-        height: 2.6rem;
+        background: transparent;
+        border-bottom: none;
+        height: 2.2rem;
     }
 
     .stApp {
@@ -53,64 +54,80 @@ TERMINAL_CSS = """
     }
 
     .block-container {
-        padding-top: 3.1rem;
-        padding-bottom: 1.5rem;
+        padding-top: 1.4rem;
+        padding-bottom: 1.2rem;
         padding-left: 1.5rem;
         padding-right: 1.5rem;
-        max-width: 1600px;
+        max-width: 1560px;
     }
 
-    /* Sidebar */
+    /* Minimalist Sidebar */
     section[data-testid="stSidebar"] {
-        background-color: #12161C;
-        border-right: 1px solid #222831;
+        background-color: #0F1318;
+        border-right: 1px solid #1C2128;
     }
     section[data-testid="stSidebar"] .block-container {
-        padding-top: 1.2rem;
+        padding-top: 1.1rem;
     }
 
-    /* Custom sidebar nav buttons */
+    /* Sidebar Navigation Buttons */
     div[data-testid="stSidebar"] button[kind="secondary"] {
         background-color: transparent;
         border: 1px solid transparent;
-        color: #848E9C;
+        color: #768390;
         justify-content: flex-start;
-        font-size: 0.88rem;
+        font-size: 0.85rem;
         font-weight: 500;
-        padding: 0.48rem 0.75rem;
-        border-radius: 5px;
-        transition: all 0.15s ease;
+        padding: 0.45rem 0.7rem;
+        border-radius: 4px;
+        transition: color 0.15s ease, background-color 0.15s ease;
     }
     div[data-testid="stSidebar"] button[kind="secondary"]:hover {
-        background-color: #1E2329;
+        background-color: #161B22;
         color: #EAECEF;
-        border-color: #2B3139;
     }
     div[data-testid="stSidebar"] button[kind="primary"] {
-        background-color: rgba(0, 184, 217, 0.10);
-        border: 1px solid rgba(0, 184, 217, 0.35);
-        border-left: 3px solid #00B8D9;
-        color: #EAECEF;
+        background-color: #161B22;
+        border: 1px solid #222831;
+        border-left: 2px solid #00B8D9;
+        color: #F0F6FC;
         justify-content: flex-start;
-        font-size: 0.88rem;
+        font-size: 0.85rem;
         font-weight: 600;
-        padding: 0.48rem 0.75rem;
-        border-radius: 5px;
+        padding: 0.45rem 0.7rem;
+        border-radius: 4px;
+    }
+
+    /* Override Streamlit segmented_control default red active state */
+    div[data-baseweb="button-group"] button {
+        background-color: #12161C !important;
+        border-color: #1E2329 !important;
+        color: #768390 !important;
+        font-size: 0.78rem !important;
+        font-weight: 600 !important;
+        padding: 4px 12px !important;
+        box-shadow: none !important;
+    }
+    div[data-baseweb="button-group"] button[aria-checked="true"],
+    div[data-baseweb="button-group"] button[data-selected="true"] {
+        background-color: #1E242D !important;
+        border-color: #303845 !important;
+        color: #F0F6FC !important;
     }
 
     /* Unified Market Ticker Strip */
     .ticker-strip {
         display: grid;
-        grid-template-columns: 1.45fr repeat(4, 1fr);
+        grid-template-columns: 1.5fr repeat(4, 1fr);
         background-color: #12161C;
-        border: 1px solid #222831;
-        border-radius: 6px;
-        margin-bottom: 14px;
+        border: 1px solid #1C2128;
+        border-radius: 4px;
+        margin-bottom: 12px;
         overflow: hidden;
     }
     .ticker-cell {
-        padding: 12px 16px;
-        border-right: 1px solid #222831;
+        padding: 11px 16px;
+        border-right: 1px solid #1C2128;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -119,36 +136,36 @@ TERMINAL_CSS = """
         border-right: none;
     }
     .ticker-label {
-        font-size: 0.70rem;
+        font-size: 0.68rem;
         font-weight: 600;
-        color: #848E9C;
+        color: #768390;
         text-transform: uppercase;
         letter-spacing: 0.06em;
-        margin-bottom: 4px;
+        margin-bottom: 3px;
     }
     .ticker-value {
-        font-size: 1.15rem;
-        font-weight: 700;
+        font-size: 1.05rem;
+        font-weight: 600;
         color: #EAECEF;
         font-variant-numeric: tabular-nums;
         line-height: 1.25;
     }
     .ticker-price {
-        font-size: 1.38rem;
+        font-size: 1.32rem;
         font-weight: 700;
-        color: #EAECEF;
+        color: #F0F6FC;
         font-variant-numeric: tabular-nums;
     }
     .delta-pos {
         color: #0ECB81;
-        font-size: 0.82rem;
+        font-size: 0.80rem;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         margin-left: 8px;
     }
     .delta-neg {
         color: #F6465D;
-        font-size: 0.82rem;
+        font-size: 0.80rem;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         margin-left: 8px;
@@ -159,15 +176,15 @@ TERMINAL_CSS = """
             grid-template-columns: repeat(2, 1fr);
         }
         .ticker-cell {
-            border-bottom: 1px solid #222831;
+            border-bottom: 1px solid #1C2128;
         }
     }
 
-    /* Terminal Panel */
+    /* Minimalist Panel */
     .term-panel {
         background-color: #12161C;
-        border: 1px solid #222831;
-        border-radius: 6px;
+        border: 1px solid #1C2128;
+        border-radius: 4px;
         padding: 16px 18px;
         margin-bottom: 12px;
     }
@@ -176,129 +193,130 @@ TERMINAL_CSS = """
         justify-content: space-between;
         align-items: center;
         padding-bottom: 10px;
-        margin-bottom: 12px;
-        border-bottom: 1px solid #222831;
+        margin-bottom: 14px;
+        border-bottom: 1px solid #1C2128;
     }
     .term-panel-title {
-        font-size: 0.78rem;
+        font-size: 0.72rem;
         font-weight: 700;
-        color: #848E9C;
+        color: #768390;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.07em;
     }
 
-    /* Signal Ticket */
+    /* Decision Signal Ticket */
     .sig-row {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 14px;
+        margin-bottom: 18px;
     }
     .sig-pill {
         display: inline-block;
-        padding: 5px 14px;
+        padding: 6px 16px;
         border-radius: 4px;
         font-size: 1.05rem;
         font-weight: 700;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.06em;
         font-variant-numeric: tabular-nums;
     }
     .sig-LONG {
-        background-color: rgba(14, 203, 129, 0.14);
+        background-color: rgba(14, 203, 129, 0.12);
         color: #0ECB81;
-        border: 1px solid rgba(14, 203, 129, 0.45);
+        border: 1px solid rgba(14, 203, 129, 0.35);
     }
     .sig-SHORT {
-        background-color: rgba(246, 70, 93, 0.14);
+        background-color: rgba(246, 70, 93, 0.12);
         color: #F6465D;
-        border: 1px solid rgba(246, 70, 93, 0.45);
+        border: 1px solid rgba(246, 70, 93, 0.35);
     }
     .sig-HOLD {
-        background-color: rgba(240, 185, 11, 0.14);
+        background-color: rgba(240, 185, 11, 0.12);
         color: #F0B90B;
-        border: 1px solid rgba(240, 185, 11, 0.45);
+        border: 1px solid rgba(240, 185, 11, 0.35);
     }
     .conf-val {
-        font-size: 1.45rem;
+        font-size: 1.5rem;
         font-weight: 700;
-        color: #00B8D9;
+        color: #EAECEF;
         font-variant-numeric: tabular-nums;
+        line-height: 1.1;
     }
     .prob-row {
-        margin-bottom: 9px;
+        margin-bottom: 11px;
     }
     .prob-meta {
         display: flex;
         justify-content: space-between;
-        font-size: 0.80rem;
-        margin-bottom: 4px;
+        font-size: 0.78rem;
+        margin-bottom: 5px;
         font-variant-numeric: tabular-nums;
     }
     .prob-track {
-        background-color: #1E2329;
-        height: 5px;
-        border-radius: 3px;
+        background-color: #1B2028;
+        height: 3px;
+        border-radius: 2px;
         overflow: hidden;
     }
     .meta-grid {
         display: flex;
         justify-content: space-between;
-        font-size: 0.76rem;
-        color: #848E9C;
-        padding-top: 10px;
-        margin-top: 10px;
-        border-top: 1px solid #222831;
+        font-size: 0.74rem;
+        color: #768390;
+        padding-top: 12px;
+        margin-top: 14px;
+        border-top: 1px solid #1C2128;
         font-variant-numeric: tabular-nums;
     }
     .disclaimer-box {
         margin-top: 10px;
-        font-size: 0.74rem;
-        color: #6B7280;
-        line-height: 1.4;
+        font-size: 0.71rem;
+        color: #636E7B;
+        line-height: 1.45;
     }
 
-    /* Key-value table */
+    /* Key-value rows */
     .kv-row {
         display: flex;
         justify-content: space-between;
         padding: 7px 0;
-        border-bottom: 1px solid #1E2329;
-        font-size: 0.84rem;
+        border-bottom: 1px solid #1C2128;
+        font-size: 0.83rem;
     }
     .kv-row:last-child {
         border-bottom: none;
     }
-    .kv-key { color: #848E9C; }
+    .kv-key { color: #768390; }
     .kv-val {
         color: #EAECEF;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
     }
 
-    /* Status tags */
+    /* Status indicators */
     .tag-ok {
-        font-size: 0.74rem;
+        font-size: 0.72rem;
         font-weight: 600;
         color: #0ECB81;
-        background: rgba(14, 203, 129, 0.12);
-        border: 1px solid rgba(14, 203, 129, 0.3);
+        background: rgba(14, 203, 129, 0.10);
+        border: 1px solid rgba(14, 203, 129, 0.25);
         padding: 2px 8px;
         border-radius: 4px;
     }
     .tag-err {
-        font-size: 0.74rem;
+        font-size: 0.72rem;
         font-weight: 600;
         color: #F6465D;
-        background: rgba(246, 70, 93, 0.12);
-        border: 1px solid rgba(246, 70, 93, 0.3);
+        background: rgba(246, 70, 93, 0.10);
+        border: 1px solid rgba(246, 70, 93, 0.25);
         padding: 2px 8px;
         border-radius: 4px;
     }
 
-    /* Style Plotly chart frames cleanly */
+    /* Chart frame */
     div[data-testid="stPlotlyChart"] {
-        border: 1px solid #222831;
-        border-radius: 6px;
+        border: 1px solid #1C2128;
+        border-radius: 4px;
         overflow: hidden;
         background-color: #12161C;
     }
@@ -339,7 +357,7 @@ def get_market_data(
 
 
 def render_ticker_strip(df: pd.DataFrame) -> None:
-    """Render unified 5-column market ticker strip with equal height cells."""
+    """Render unified 5-column market ticker strip."""
     ov = compute_market_overview(df)
     is_pos = ov["change_24h_abs"] >= 0
     delta_cls = "delta-pos" if is_pos else "delta-neg"
@@ -370,7 +388,7 @@ def render_ticker_strip(df: pd.DataFrame) -> None:
             </div>
             <div class="ticker-cell">
                 <div class="ticker-label">Last Closed Candle</div>
-                <div class="ticker-value" style="font-size:0.98rem;">{last_ts}</div>
+                <div class="ticker-value" style="font-size:0.95rem;">{last_ts}</div>
             </div>
         </div>
         """,
@@ -379,7 +397,7 @@ def render_ticker_strip(df: pd.DataFrame) -> None:
 
 
 def render_prediction_ticket(prediction: PredictionResult) -> None:
-    """Render unified AI Signal Ticket panel."""
+    """Render minimalist AI Decision Signal panel."""
     signal = prediction.signal
     ts_str = prediction.candle_timestamp.strftime("%Y-%m-%d %H:%M UTC")
 
@@ -403,23 +421,23 @@ def render_prediction_ticket(prediction: PredictionResult) -> None:
         f"""
         <div class="term-panel">
             <div class="term-panel-header">
-                <span class="term-panel-title">AI Signal · BTC/USD</span>
-                <span style="font-size:0.74rem; color:#848E9C;">Horizon: <strong style="color:#EAECEF;">4H</strong></span>
+                <span class="term-panel-title">Decision Signal · BTC/USD</span>
+                <span style="font-size:0.72rem; color:#768390;">Horizon <strong style="color:#EAECEF;">4H</strong></span>
             </div>
             <div class="sig-row">
                 <span class="sig-pill sig-{signal}">{signal}</span>
                 <div style="text-align:right;">
-                    <div class="ticker-label" style="margin-bottom:1px;">Confidence</div>
+                    <div class="ticker-label" style="margin-bottom:2px;">Confidence</div>
                     <div class="conf-val">{prediction.confidence:.1f}%</div>
                 </div>
             </div>
             {prob_rows_html}
             <div class="meta-grid">
-                <span>Candle: <strong style="color:#EAECEF;">{ts_str}</strong></span>
-                <span>Model: <strong style="color:#EAECEF;">XGBoost</strong></span>
+                <span>Candle <strong style="color:#EAECEF;">{ts_str}</strong></span>
+                <span>XGBoost Standalone</span>
             </div>
             <div class="disclaimer-box">
-                Prediksi merupakan hasil klasifikasi model Machine Learning berbasis data historis, bukan jaminan pergerakan harga maupun saran finansial.
+                Prediksi merupakan klasifikasi probabilistik berbasis data historis, bukan jaminan pergerakan harga maupun saran finansial.
             </div>
         </div>
         """,
@@ -431,7 +449,7 @@ def render_model_panel(
     artifacts: ModelArtifacts | None,
     model_error: str | None,
 ) -> None:
-    """Render clean Model Information key-value panel."""
+    """Render Model Information key-value panel (used in Model Information page)."""
     status_html = (
         '<span class="tag-ok">● Loaded</span>'
         if artifacts is not None
@@ -477,8 +495,8 @@ def render_model_panel(
         )
 
 
-def render_charts_section(df: pd.DataFrame) -> None:
-    """Render range selector, candlestick chart, and technical indicators."""
+def render_primary_chart(df: pd.DataFrame) -> pd.DataFrame:
+    """Render range selector and the primary BTC/USD 1H candlestick chart."""
     range_map = {
         "24H": 24,
         "72H": 72,
@@ -499,7 +517,11 @@ def render_charts_section(df: pd.DataFrame) -> None:
         width="stretch",
         config={"displayModeBar": False},
     )
+    return view_df
 
+
+def render_technical_indicators(view_df: pd.DataFrame) -> None:
+    """Render technical indicator charts (used in Market Analysis page)."""
     st.plotly_chart(
         create_sma_chart(view_df),
         width="stretch",
@@ -532,12 +554,12 @@ def main() -> None:
     with st.sidebar:
         st.markdown(
             """
-            <div style="padding: 2px 0 14px 0; border-bottom: 1px solid #222831; margin-bottom: 12px;">
-                <div style="font-size:1.15rem; font-weight:800; color:#EAECEF; letter-spacing:-0.02em;">
-                    <span style="color:#00B8D9;">CRYPTO</span>TREND AI
+            <div style="padding: 2px 0 12px 0; border-bottom: 1px solid #1C2128; margin-bottom: 10px;">
+                <div style="font-size:1.05rem; font-weight:700; color:#F0F6FC; letter-spacing:0.02em;">
+                    <span style="color:#00B8D9;">CRYPTO</span>TREND
                 </div>
-                <div style="font-size:0.72rem; color:#848E9C; margin-top:2px;">
-                    BTC/USD · 1H → 4H XGBoost Terminal
+                <div style="font-size:0.70rem; color:#768390; margin-top:2px;">
+                    BTC/USD · 1H → 4H
                 </div>
             </div>
             """,
@@ -550,9 +572,9 @@ def main() -> None:
                 st.session_state.active_page = item
                 st.rerun()
 
-        st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
+        st.markdown("<div style='height:16px;'></div>", unsafe_allow_html=True)
         st.markdown(
-            "<div style='font-size:0.70rem; font-weight:700; color:#848E9C; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px;'>Feed Status</div>",
+            "<div style='font-size:0.68rem; font-weight:700; color:#768390; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px;'>Feed</div>",
             unsafe_allow_html=True,
         )
         if api_error is None:
@@ -562,7 +584,7 @@ def main() -> None:
 
         if fetched_at is not None:
             st.caption(
-                f"Updated: {fetched_at.astimezone(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}"
+                f"{fetched_at.astimezone(timezone.utc).strftime('%d %b %H:%M:%S UTC')}"
             )
 
         if st.button("Refresh Feed", width="stretch"):
@@ -588,19 +610,19 @@ def main() -> None:
         if featured_df is not None:
             render_ticker_strip(featured_df)
 
-        col_chart, col_ticket = st.columns([2.15, 1.0], gap="medium")
+        col_chart, col_ticket = st.columns([2.2, 1.0], gap="medium")
         with col_chart:
             if featured_df is not None:
-                render_charts_section(featured_df)
+                render_primary_chart(featured_df)
         with col_ticket:
             if prediction is not None:
                 render_prediction_ticket(prediction)
-            render_model_panel(artifacts, model_error)
 
     elif page == "Market Analysis":
         if featured_df is not None:
             render_ticker_strip(featured_df)
-            render_charts_section(featured_df)
+            view_df = render_primary_chart(featured_df)
+            render_technical_indicators(view_df)
 
     elif page == "Prediction Analysis":
         if prediction is not None:
